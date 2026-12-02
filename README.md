@@ -87,6 +87,32 @@ php artisan serve
 yarn prod
 ```
 
+## ECar dashboard languages
+
+The admin dashboard supports English and Arabic. Use the language buttons in the dashboard navbar to switch languages; Arabic enables right-to-left layout. Dashboard translations are loaded from the database with `spatie/laravel-translation-loader`.
+
+After installing dependencies, run `php artisan migrate --seed` to create the translation table and seed the dashboard's English and Arabic strings.
+
+## ECar mobile API and notifications
+
+The versioned API is available at `/api/v1`. Seed the database with `php artisan migrate --seed` to install the Sanctum, role/permission, notification, and translation tables. EV users register with a phone number and verify by WhatsApp OTP; admin API tokens are issued separately through `/api/v1/admin/auth/login`.
+
+Configure `ULTRAMSG_INSTANCE_ID`, `ULTRAMSG_TOKEN`, and `ULTRAMSG_DEFAULT_COUNTRY_CODE` for WhatsApp OTP delivery. Set `FIREBASE_CREDENTIALS` to the Firebase service-account JSON file path and `FIREBASE_VAPID_KEY` to the Web Push certificate key to enable FCM. Never commit the service-account JSON file, its credentials, or device tokens. With the database queue configured, run `php artisan queue:work database --tries=3` to deliver queued pushes; run `php artisan schedule:work` for reservation reminders.
+
+FCM tokens are stored per device in `device_tokens`; multiple devices may share a device type, while each token is unique globally. Authenticated API clients can register and remove devices with `POST` and `DELETE /api/v1/fcm/register-token`; the existing `PUT /api/v1/auth/device-token` endpoint remains supported. The admin browser registers at `POST /fcm/register-token`. Platform-event pushes are queued for the affected EV user and copied to Super Admin accounts with registered devices. Enable notifications in each user's app or browser; a successful Firebase send does not override browser or operating-system notification settings.
+
+Import [the Postman collection](./postman/ECar-Stations.postman_collection.json) and set `base_url` and `bearer_token` before making authenticated requests. Run the feature suite with `php artisan test`.
+
+### Vehicles and reservations
+
+Before reserving, an authenticated `ev-user` can retrieve localized choices from `GET /api/v1/vehicle-types`, list their own vehicles with `GET /api/v1/my-vehicles`, and register one with `POST /api/v1/my-vehicles`. Vehicle payloads include `vehicle_type`, `connector_type`, and matching `power_type`; the API rejects unsupported enum values and connector/power combinations.
+
+`POST /api/v1/reservations` requires a `vehicle_id` belonging to the authenticated user. Reservations are rejected with a localized `422` response when the selected vehicle, charger power type, and available connector are incompatible. The legacy `/api/v1/vehicles` endpoints remain available.
+
+### Station equipment
+
+Administrators can add or edit chargers and connectors from the station forms. Equipment is saved transactionally using approved model/power templates; a station manager can only be assigned or changed by a `superadmin` or `super-admin`. Seed the approved nine ABB charger/connector records with `php artisan db:seed --class=ApprovedChargersAndConnectorsSeeder` after stations 1–3 exist (or run the normal `php artisan migrate --seed` flow).
+
 ## What's Included 📦
 
 - Dashboard
