@@ -35,4 +35,24 @@ return [
         ],
     ],
 
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'key' => env('STRIPE_KEY'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
+    'mock_payments' => [
+        'enabled' => (bool) env('MOCK_PAYMENTS_ENABLED', false),
+    ],
+
+    'ultramsg' => [
+        'instance_id' => env('ULTRAMSG_INSTANCE_ID'),
+        'token' => env('ULTRAMSG_TOKEN'),
+        'default_country_code' => env('ULTRAMSG_DEFAULT_COUNTRY_CODE', '963'),
+    ],
+
+    'firebase' => [
+        'credentials' => env('FIREBASE_CREDENTIALS', 'storage/firebase/firebase-credentials.json'),
+        'vapid_key' => env('FIREBASE_VAPID_KEY'),
+    ],
 ];

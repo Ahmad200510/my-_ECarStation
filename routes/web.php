@@ -1,109 +1,75 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\FcmController;
+use App\Http\Controllers\StationStaffController;
+use App\Http\Controllers\SupportTicketManagementController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\StationController;
 use App\Http\Controllers\dashboard\Analytics;
-use App\Http\Controllers\layouts\WithoutMenu;
-use App\Http\Controllers\layouts\WithoutNavbar;
-use App\Http\Controllers\layouts\Fluid;
-use App\Http\Controllers\layouts\Container;
-use App\Http\Controllers\layouts\Blank;
-use App\Http\Controllers\pages\AccountSettingsAccount;
-use App\Http\Controllers\pages\AccountSettingsNotifications;
-use App\Http\Controllers\pages\AccountSettingsConnections;
-use App\Http\Controllers\pages\MiscError;
-use App\Http\Controllers\pages\MiscUnderMaintenance;
-use App\Http\Controllers\authentications\LoginBasic;
-use App\Http\Controllers\authentications\RegisterBasic;
-use App\Http\Controllers\authentications\ForgotPasswordBasic;
-use App\Http\Controllers\cards\CardBasic;
-use App\Http\Controllers\user_interface\Accordion;
-use App\Http\Controllers\user_interface\Alerts;
-use App\Http\Controllers\user_interface\Badges;
-use App\Http\Controllers\user_interface\Buttons;
-use App\Http\Controllers\user_interface\Carousel;
-use App\Http\Controllers\user_interface\Collapse;
-use App\Http\Controllers\user_interface\Dropdowns;
-use App\Http\Controllers\user_interface\Footer;
-use App\Http\Controllers\user_interface\ListGroups;
-use App\Http\Controllers\user_interface\Modals;
-use App\Http\Controllers\user_interface\Navbar;
-use App\Http\Controllers\user_interface\Offcanvas;
-use App\Http\Controllers\user_interface\PaginationBreadcrumbs;
-use App\Http\Controllers\user_interface\Progress;
-use App\Http\Controllers\user_interface\Spinners;
-use App\Http\Controllers\user_interface\TabsPills;
-use App\Http\Controllers\user_interface\Toasts;
-use App\Http\Controllers\user_interface\TooltipsPopovers;
-use App\Http\Controllers\user_interface\Typography;
-use App\Http\Controllers\extended_ui\PerfectScrollbar;
-use App\Http\Controllers\extended_ui\TextDivider;
-use App\Http\Controllers\icons\Boxicons;
-use App\Http\Controllers\form_elements\BasicInput;
-use App\Http\Controllers\form_elements\InputGroups;
-use App\Http\Controllers\form_layouts\VerticalForm;
-use App\Http\Controllers\form_layouts\HorizontalForm;
-use App\Http\Controllers\tables\Basic as TablesBasic;
+use Illuminate\Support\Facades\Route;
 
-// Main Page Route
-Route::get('/', [Analytics::class, 'index'])->name('dashboard-analytics');
+Route::get('/', [AdminController::class, 'showLoginForm']);
+Route::post('/locale', [LocaleController::class, 'update'])->middleware('throttle:20,1')->name('locale.update');
 
-// layout
-Route::get('/layouts/without-menu', [WithoutMenu::class, 'index'])->name('layouts-without-menu');
-Route::get('/layouts/without-navbar', [WithoutNavbar::class, 'index'])->name('layouts-without-navbar');
-Route::get('/layouts/fluid', [Fluid::class, 'index'])->name('layouts-fluid');
-Route::get('/layouts/container', [Container::class, 'index'])->name('layouts-container');
-Route::get('/layouts/blank', [Blank::class, 'index'])->name('layouts-blank');
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('guest:admin')->group(function () {
+        Route::get('/login', [AdminController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+        Route::get('/forgot-password', [AdminController::class, 'showForgotPasswordForm'])->name('password.request');
+        Route::post('/forgot-password', [AdminController::class, 'sendResetLinkEmail'])->name('password.email');
+        Route::get('/reset-password/{token}', [AdminController::class, 'showResetPasswordForm'])->name('password.reset');
+        Route::post('/reset-password', [AdminController::class, 'resetPassword'])->name('password.update');
+    });
 
-// pages
-Route::get('/pages/account-settings-account', [AccountSettingsAccount::class, 'index'])->name('pages-account-settings-account');
-Route::get('/pages/account-settings-notifications', [AccountSettingsNotifications::class, 'index'])->name('pages-account-settings-notifications');
-Route::get('/pages/account-settings-connections', [AccountSettingsConnections::class, 'index'])->name('pages-account-settings-connections');
-Route::get('/pages/misc-error', [MiscError::class, 'index'])->name('pages-misc-error');
-Route::get('/pages/misc-under-maintenance', [MiscUnderMaintenance::class, 'index'])->name('pages-misc-under-maintenance');
+    Route::middleware(['auth:admin', 'admin.access'])->group(function () {
+        Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
+        Route::get('/dashboard', [Analytics::class, 'index'])->name('dashboard');
 
-// authentication
-Route::get('/auth/login-basic', [LoginBasic::class, 'index'])->name('auth-login-basic');
-Route::get('/auth/register-basic', [RegisterBasic::class, 'index'])->name('auth-register-basic');
-Route::get('/auth/forgot-password-basic', [ForgotPasswordBasic::class, 'index'])->name('auth-reset-password-basic');
+        Route::middleware('role:Administrator|Station Manager|Support Staff|super-admin|superadmin|support-staff|station-manager')->group(function () {
+            Route::get('/staff', [StationStaffController::class, 'index'])
+                ->middleware('permission:sessions.view')->name('staff.index');
+            Route::post('/staff/reservations/{reservation}/start', [StationStaffController::class, 'startSession'])
+                ->middleware(['permission:reservations.update', 'throttle:20,1'])->name('staff.reservations.start');
+            Route::post('/staff/sessions/{session}/stop', [StationStaffController::class, 'stopCharging'])
+                ->middleware(['permission:sessions.update', 'throttle:20,1'])->name('staff.sessions.stop');
+            Route::post('/staff/sessions/{session}/depart', [StationStaffController::class, 'confirmDeparture'])
+                ->middleware(['permission:sessions.update', 'throttle:20,1'])->name('staff.sessions.depart');
 
-// cards
-Route::get('/cards/basic', [CardBasic::class, 'index'])->name('cards-basic');
+            Route::get('/support-tickets', [SupportTicketManagementController::class, 'index'])
+                ->middleware('permission:tickets.view')->name('support-tickets.index');
+            Route::get('/support-tickets/{ticket}', [SupportTicketManagementController::class, 'show'])
+                ->middleware('permission:tickets.view')->name('support-tickets.show');
+            Route::post('/support-tickets/{ticket}/replies', [SupportTicketManagementController::class, 'reply'])
+                ->middleware(['permission:tickets.update', 'throttle:20,1'])->name('support-tickets.reply');
+            Route::patch('/support-tickets/{ticket}', [SupportTicketManagementController::class, 'update'])
+                ->middleware(['permission:tickets.update', 'throttle:20,1'])->name('support-tickets.update');
+        });
 
-// User Interface
-Route::get('/ui/accordion', [Accordion::class, 'index'])->name('ui-accordion');
-Route::get('/ui/alerts', [Alerts::class, 'index'])->name('ui-alerts');
-Route::get('/ui/badges', [Badges::class, 'index'])->name('ui-badges');
-Route::get('/ui/buttons', [Buttons::class, 'index'])->name('ui-buttons');
-Route::get('/ui/carousel', [Carousel::class, 'index'])->name('ui-carousel');
-Route::get('/ui/collapse', [Collapse::class, 'index'])->name('ui-collapse');
-Route::get('/ui/dropdowns', [Dropdowns::class, 'index'])->name('ui-dropdowns');
-Route::get('/ui/footer', [Footer::class, 'index'])->name('ui-footer');
-Route::get('/ui/list-groups', [ListGroups::class, 'index'])->name('ui-list-groups');
-Route::get('/ui/modals', [Modals::class, 'index'])->name('ui-modals');
-Route::get('/ui/navbar', [Navbar::class, 'index'])->name('ui-navbar');
-Route::get('/ui/offcanvas', [Offcanvas::class, 'index'])->name('ui-offcanvas');
-Route::get('/ui/pagination-breadcrumbs', [PaginationBreadcrumbs::class, 'index'])->name('ui-pagination-breadcrumbs');
-Route::get('/ui/progress', [Progress::class, 'index'])->name('ui-progress');
-Route::get('/ui/spinners', [Spinners::class, 'index'])->name('ui-spinners');
-Route::get('/ui/tabs-pills', [TabsPills::class, 'index'])->name('ui-tabs-pills');
-Route::get('/ui/toasts', [Toasts::class, 'index'])->name('ui-toasts');
-Route::get('/ui/tooltips-popovers', [TooltipsPopovers::class, 'index'])->name('ui-tooltips-popovers');
-Route::get('/ui/typography', [Typography::class, 'index'])->name('ui-typography');
+        Route::middleware('role:Administrator|super-admin|superadmin')->group(function () {
+            Route::get('/team', [AdminUserController::class, 'dashboardIndex'])->name('team.index');
+            Route::post('/team', [AdminUserController::class, 'dashboardStore'])->middleware('throttle:10,1')->name('team.store');
 
-// extended ui
-Route::get('/extended/ui-perfect-scrollbar', [PerfectScrollbar::class, 'index'])->name('extended-ui-perfect-scrollbar');
-Route::get('/extended/ui-text-divider', [TextDivider::class, 'index'])->name('extended-ui-text-divider');
+            Route::get('/stations', [StationController::class, 'index'])->name('stations.index');
+            Route::get('/stations/create', [StationController::class, 'create'])->name('stations.create');
+            Route::post('/stations', [StationController::class, 'store'])->middleware('throttle:10,1')->name('stations.store');
+            Route::get('/stations/{station}/edit', [StationController::class, 'edit'])->name('stations.edit');
+            Route::put('/stations/{station}', [StationController::class, 'update'])->middleware('throttle:20,1')->name('stations.update');
+            Route::get('/stations/{station}/support-staff', [StationController::class, 'editSupportStaff'])
+                ->name('stations.support-staff.edit');
+            Route::put('/stations/{station}/support-staff', [StationController::class, 'updateSupportStaff'])
+                ->middleware('throttle:20,1')->name('stations.support-staff.update');
+        });
+    });
+});
 
-// icons
-Route::get('/icons/boxicons', [Boxicons::class, 'index'])->name('icons-boxicons');
-
-// form elements
-Route::get('/forms/basic-inputs', [BasicInput::class, 'index'])->name('forms-basic-inputs');
-Route::get('/forms/input-groups', [InputGroups::class, 'index'])->name('forms-input-groups');
-
-// form layouts
-Route::get('/form/layouts-vertical', [VerticalForm::class, 'index'])->name('form-layouts-vertical');
-Route::get('/form/layouts-horizontal', [HorizontalForm::class, 'index'])->name('form-layouts-horizontal');
-
-// tables
-Route::get('/tables/basic', [TablesBasic::class, 'index'])->name('tables-basic');
+Route::middleware(['auth:admin', 'throttle:30,1'])
+    ->post('/fcm/register-token', [FcmController::class, 'storeToken'])
+    ->name('fcm.store');
+Route::middleware(['auth:admin', 'throttle:30,1'])
+    ->delete('/fcm/register-token', [FcmController::class, 'destroyToken'])
+    ->name('fcm.destroy');
+Route::middleware(['auth:admin', 'throttle:30,1'])
+    ->post('/admin/save-fcm-token', [FcmController::class, 'storeToken'])
+    ->name('admin.fcm.save');

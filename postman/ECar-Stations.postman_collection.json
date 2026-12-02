@@ -1,0 +1,315 @@
+{
+  "info": {
+    "_postman_id": "8a73478f-0e61-4c5f-93e0-59ad71fbc100",
+    "name": "ECar Stations API v1",
+    "description": "Mobile EV user and administrator API requests. Set base_url and bearer_token in collection variables; replace sample IDs with records from your environment. Mock payment requests require APP_ENV=local or testing and MOCK_PAYMENTS_ENABLED=true.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearer_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "bearer_token", "value": "" },
+    { "key": "station_id", "value": "1" },
+    { "key": "charger_id", "value": "1" },
+    { "key": "vehicle_id", "value": "1" },
+    { "key": "reservation_id", "value": "1" },
+    { "key": "session_id", "value": "1" },
+    { "key": "payment_id", "value": "1" },
+    { "key": "ticket_id", "value": "1" },
+    { "key": "notification_id", "value": "" },
+    { "key": "email_hash", "value": "replace-with-sha1-email-hash" },
+    { "key": "expires", "value": "replace-with-expiration-timestamp" },
+    { "key": "signature", "value": "replace-with-valid-signed-url-signature" },
+    { "key": "connector_id", "value": "1" },
+    { "key": "role_id", "value": "1" },
+    { "key": "user_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "EV User Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 && pm.response.json().data.access_token) pm.collectionVariables.set('bearer_token', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"EV Driver\",\n  \"phone\": \"0501234567\",\n  \"email\": \"driver@example.test\",\n  \"password\": \"Correct-Horse-Battery-1\",\n  \"password_confirmation\": \"Correct-Horse-Battery-1\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/auth/register", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0501234567\",\n  \"otp\": \"123456\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/auth/verify-otp", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "verify-otp"] }
+          }
+        },
+        {
+          "name": "Resend OTP",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0501234567\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/auth/resend-otp", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "resend-otp"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('bearer_token', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0501234567\",\n  \"password\": \"Correct-Horse-Battery-1\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0501234567\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/auth/forgot-password", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0501234567\",\n  \"otp\": \"123456\",\n  \"password\": \"New-Correct-Horse-1\",\n  \"password_confirmation\": \"New-Correct-Horse-1\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/auth/reset-password", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "reset-password"] }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/auth/me", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "me"] } }
+        },
+        {
+          "name": "Update device FCM token",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fcm_token\": \"replace-with-device-token\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/auth/device-token", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "device-token"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/auth/logout", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "logout"] } }
+        }
+      ]
+    },
+    {
+      "name": "Administrator Authentication",
+      "item": [
+        {
+          "name": "Admin login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('bearer_token', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.test\",\n  \"password\": \"Correct-Horse-Battery-1\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/admin/auth/login", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Admin forgot password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.test\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/admin/auth/forgot-password", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "Admin reset password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.test\",\n  \"token\": \"token-from-email\",\n  \"password\": \"New-Correct-Horse-1\",\n  \"password_confirmation\": \"New-Correct-Horse-1\"\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/admin/auth/reset-password", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "reset-password"] }
+          }
+        },
+        {
+          "name": "Admin current user",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/auth/me", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "me"] } }
+        },
+        {
+          "name": "Admin logout",
+          "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/admin/auth/logout", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "logout"] } }
+        }
+      ]
+    },
+    {
+      "name": "Stations and Chargers",
+      "item": [
+        { "name": "List stations", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/api/v1/stations", "host": ["{{base_url}}"], "path": ["api", "v1", "stations"] } } },
+        { "name": "Show station", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/api/v1/stations/{{station_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "stations", "{{station_id}}"] } } },
+        { "name": "Station reviews", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/api/v1/stations/{{station_id}}/reviews", "host": ["{{base_url}}"], "path": ["api", "v1", "stations", "{{station_id}}", "reviews"] } } },
+        { "name": "List chargers", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/api/v1/chargers", "host": ["{{base_url}}"], "path": ["api", "v1", "chargers"] } } },
+        { "name": "Show charger", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/api/v1/chargers/{{charger_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "chargers", "{{charger_id}}"] } } },
+        { "name": "List charger connectors", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/api/v1/chargers/{{charger_id}}/connectors", "host": ["{{base_url}}"], "path": ["api", "v1", "chargers", "{{charger_id}}", "connectors"] } } },
+        { "name": "Admin list stations", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/stations", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "stations"] } } },
+        { "name": "Admin create station", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"North Charging Hub\",\n  \"address\": \"10 North Road\",\n  \"city\": \"Riyadh\",\n  \"latitude\": 24.7136,\n  \"longitude\": 46.6753,\n  \"status\": \"active\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/stations", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "stations"] } } },
+        { "name": "Admin update station", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"maintenance\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/stations/{{station_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "stations", "{{station_id}}"] } } },
+        { "name": "Admin update station (PUT)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"maintenance\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/stations/{{station_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "stations", "{{station_id}}"] } } },
+        { "name": "Admin list chargers", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/chargers", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers"] } } },
+        { "name": "Admin create charger", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"station_id\": {{station_id}},\n  \"charger_code\": \"CH-01\",\n  \"model\": \"Fast Charger\",\n  \"power_type\": \"DC\",\n  \"max_power_kw\": 50,\n  \"status\": \"available\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/chargers", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers"] } } }
+      ]
+    },
+    {
+      "name": "Reservations and Sessions",
+      "item": [
+        { "name": "List reservations", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/reservations", "host": ["{{base_url}}"], "path": ["api", "v1", "reservations"] } } },
+        { "name": "Calculate reservation", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"vehicle_id\": {{vehicle_id}},\n  \"station_id\": {{station_id}},\n  \"current_soc\": 20,\n  \"target_soc\": 80\n}" }, "url": { "raw": "{{base_url}}/api/v1/reservations/calculate", "host": ["{{base_url}}"], "path": ["api", "v1", "reservations", "calculate"] } } },
+        { "name": "Create reservation", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"vehicle_id\": {{vehicle_id}},\n  \"station_id\": {{station_id}},\n  \"current_soc\": 20,\n  \"target_soc\": 80\n}" }, "url": { "raw": "{{base_url}}/api/v1/reservations", "host": ["{{base_url}}"], "path": ["api", "v1", "reservations"] } } },
+        { "name": "Show reservation", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/reservations/{{reservation_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "reservations", "{{reservation_id}}"] } } },
+        { "name": "Cancel reservation", "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/api/v1/reservations/{{reservation_id}}/cancel", "host": ["{{base_url}}"], "path": ["api", "v1", "reservations", "{{reservation_id}}", "cancel"] } } },
+        { "name": "List sessions", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/sessions", "host": ["{{base_url}}"], "path": ["api", "v1", "sessions"] } } },
+        { "name": "Show session", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/sessions/{{session_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "sessions", "{{session_id}}"] } } },
+        { "name": "Admin start reservation", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/admin/reservations/{{reservation_id}}/start", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "reservations", "{{reservation_id}}", "start"] } } },
+        { "name": "Admin list sessions", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/sessions", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "sessions"] } } },
+        { "name": "Admin stop session", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/admin/sessions/{{session_id}}/stop", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "sessions", "{{session_id}}", "stop"] } } },
+        { "name": "Admin confirm departure", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/admin/sessions/{{session_id}}/departure", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "sessions", "{{session_id}}", "departure"] } } }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        { "name": "List my payments", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/payments", "host": ["{{base_url}}"], "path": ["api", "v1", "payments"] } } },
+        { "name": "Show payment", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/payments/{{payment_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "payments", "{{payment_id}}"] } } },
+        { "name": "Create session payment intent", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/sessions/{{session_id}}/payment-intent", "host": ["{{base_url}}"], "path": ["api", "v1", "sessions", "{{session_id}}", "payment-intent"] } } },
+        { "name": "Create mock session payment", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{base_url}}/api/mock/sessions/{{session_id}}/payment", "host": ["{{base_url}}"], "path": ["api", "mock", "sessions", "{{session_id}}", "payment"] } } },
+        { "name": "Simulate mock payment success", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{base_url}}/api/mock/payments/{{payment_id}}/success", "host": ["{{base_url}}"], "path": ["api", "mock", "payments", "{{payment_id}}", "success"] } } },
+        { "name": "Simulate mock payment failure", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{base_url}}/api/mock/payments/{{payment_id}}/fail", "host": ["{{base_url}}"], "path": ["api", "mock", "payments", "{{payment_id}}", "fail"] } } },
+        { "name": "Admin list payments", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/payments", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "payments"] } } }
+      ]
+    },
+    {
+      "name": "Support Tickets",
+      "item": [
+        { "name": "List my tickets", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/support-tickets", "host": ["{{base_url}}"], "path": ["api", "v1", "support-tickets"] } } },
+        { "name": "Create ticket", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"station_id\": {{station_id}},\n  \"subject\": \"Charging issue\",\n  \"message\": \"The charger did not start.\",\n  \"priority\": \"Normal\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/support-tickets", "host": ["{{base_url}}"], "path": ["api", "v1", "support-tickets"] } } },
+        { "name": "Show ticket", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/support-tickets/{{ticket_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "support-tickets", "{{ticket_id}}"] } } }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "List notifications", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/notifications", "host": ["{{base_url}}"], "path": ["api", "v1", "notifications"] } } },
+        { "name": "Mark notification as read", "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/api/v1/notifications/{{notification_id}}/read", "host": ["{{base_url}}"], "path": ["api", "v1", "notifications", "{{notification_id}}", "read"] } } },
+        { "name": "Mark all notifications as read", "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/api/v1/notifications/read-all", "host": ["{{base_url}}"], "path": ["api", "v1", "notifications", "read-all"] } } },
+        { "name": "Admin list notifications", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/notifications", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "notifications"] } } },
+        { "name": "Admin mark notification as read", "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/api/v1/admin/notifications/{{notification_id}}/read", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "notifications", "{{notification_id}}", "read"] } } },
+        { "name": "Admin mark all notifications as read", "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/api/v1/admin/notifications/read-all", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "notifications", "read-all"] } } }
+      ]
+    },
+    {
+      "name": "Vehicles, Favorites and Reviews",
+      "item": [
+        { "name": "List vehicles", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/vehicles", "host": ["{{base_url}}"], "path": ["api", "v1", "vehicles"] } } },
+        { "name": "Create vehicle", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"make\": \"Example\",\n  \"model\": \"EV\",\n  \"year\": 2025,\n  \"battery_capacity_kwh\": 75,\n  \"max_ac_power_kw\": 11,\n  \"max_dc_power_kw\": 150,\n  \"connector_type\": \"CCS2\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/vehicles", "host": ["{{base_url}}"], "path": ["api", "v1", "vehicles"] } } },
+        { "name": "Show vehicle", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "vehicles", "{{vehicle_id}}"] } } },
+        { "name": "List favorites", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/favorites", "host": ["{{base_url}}"], "path": ["api", "v1", "favorites"] } } },
+        { "name": "Toggle station favorite", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/stations/{{station_id}}/favorite", "host": ["{{base_url}}"], "path": ["api", "v1", "stations", "{{station_id}}", "favorite"] } } },
+        { "name": "Create station review", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Great charging experience.\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/stations/{{station_id}}/reviews", "host": ["{{base_url}}"], "path": ["api", "v1", "stations", "{{station_id}}", "reviews"] } } }
+      ]
+    },
+    {
+      "name": "Profile, Token and Administration Operations",
+      "item": [
+        { "name": "Get profile", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/profile", "host": ["{{base_url}}"], "path": ["api", "v1", "profile"] } } },
+        { "name": "Update profile", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Updated EV Driver\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/profile", "host": ["{{base_url}}"], "path": ["api", "v1", "profile"] } } },
+        { "name": "Change password", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"current_password\": \"Correct-Horse-Battery-1\",\n  \"password\": \"New-Correct-Horse-1\",\n  \"password_confirmation\": \"New-Correct-Horse-1\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/auth/password", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "password"] } } },
+        { "name": "Refresh EV token", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/auth/refresh", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "refresh"] } } },
+        { "name": "Logout all EV sessions", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/auth/logout-all", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "logout-all"] } } },
+        { "name": "Request legacy email OTP", "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"driver@example.test\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/auth/otp/request", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "otp", "request"] } } },
+        { "name": "Verify legacy email OTP", "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"driver@example.test\",\n  \"code\": \"123456\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/auth/otp/verify", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "otp", "verify"] } } },
+        { "name": "Resend email verification", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/auth/email/verification-notification", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "email", "verification-notification"] } } },
+        { "name": "Admin request email verification", "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.test\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/auth/email/verification-notification", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "email", "verification-notification"] } } },
+        { "name": "Refresh admin token", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/admin/auth/refresh", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "refresh"] } } },
+        { "name": "Logout all admin sessions", "request": { "method": "POST", "url": { "raw": "{{base_url}}/api/v1/admin/auth/logout-all", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "auth", "logout-all"] } } },
+        { "name": "Verify signed email link", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/api/v1/auth/email/verify/{{user_id}}/{{email_hash}}?expires={{expires}}&signature={{signature}}", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "email", "verify", "{{user_id}}", "{{email_hash}}"], "query": [{ "key": "expires", "value": "{{expires}}" }, { "key": "signature", "value": "{{signature}}" }] } } },
+        { "name": "Update vehicle", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"make\": \"Updated Example\",\n  \"model\": \"EV\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "vehicles", "{{vehicle_id}}"] } } },
+        { "name": "Update vehicle (PUT)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"make\": \"Updated Example\",\n  \"model\": \"EV\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "vehicles", "{{vehicle_id}}"] } } },
+        { "name": "Delete vehicle", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "vehicles", "{{vehicle_id}}"] } } },
+        { "name": "Show station favorite state", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/stations/{{station_id}}/favorite", "host": ["{{base_url}}"], "path": ["api", "v1", "stations", "{{station_id}}", "favorite"] } } },
+        { "name": "Admin show station", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/stations/{{station_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "stations", "{{station_id}}"] } } },
+        { "name": "Admin delete station", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/admin/stations/{{station_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "stations", "{{station_id}}"] } } },
+        { "name": "Admin update charger", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"maintenance\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}"] } } },
+        { "name": "Admin update charger (PUT)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"maintenance\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}"] } } },
+        { "name": "Admin delete charger", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}"] } } },
+        { "name": "Admin list connectors", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}/connectors", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}", "connectors"] } } },
+        { "name": "Admin create connector", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"connector_number\": 1,\n  \"type\": \"CCS2\",\n  \"max_power_kw\": 50,\n  \"tariff_per_kwh\": 0.35,\n  \"status\": \"available\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}/connectors", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}", "connectors"] } } },
+        { "name": "Admin update connector", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"maintenance\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}/connectors/{{connector_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}", "connectors", "{{connector_id}}"] } } },
+        { "name": "Admin update connector (PUT)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"maintenance\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}/connectors/{{connector_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}", "connectors", "{{connector_id}}"] } } },
+        { "name": "Admin delete connector", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}/connectors/{{connector_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}", "connectors", "{{connector_id}}"] } } },
+        { "name": "Admin list reservations", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/reservations", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "reservations"] } } },
+        { "name": "Admin show charger", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/chargers/{{charger_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "chargers", "{{charger_id}}"] } } },
+        { "name": "Admin list users", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/users", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "users"] } } },
+        { "name": "Admin create user", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Support Agent\",\n  \"email\": \"support@example.test\",\n  \"role\": \"support-staff\",\n  \"password\": \"Correct-Horse-Battery-1\"\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/users", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "users"] } } },
+        { "name": "Admin update user roles", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"roles\": [\"station-manager\"]\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/users/{{user_id}}/roles", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "users", "{{user_id}}", "roles"] } } },
+        { "name": "Admin delete user", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/admin/users/{{user_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "users", "{{user_id}}"] } } },
+        { "name": "Admin list roles", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/roles", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "roles"] } } },
+        { "name": "Admin create role", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"auditor\",\n  \"permissions\": [\"stations.view\"]\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/roles", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "roles"] } } },
+        { "name": "Admin show role", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/admin/roles/{{role_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "roles", "{{role_id}}"] } } },
+        { "name": "Admin update role", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"permissions\": [\"stations.view\", \"chargers.view\"]\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/roles/{{role_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "roles", "{{role_id}}"] } } },
+        { "name": "Admin update role (PUT)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"permissions\": [\"stations.view\", \"chargers.view\"]\n}" }, "url": { "raw": "{{base_url}}/api/v1/admin/roles/{{role_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "roles", "{{role_id}}"] } } },
+        { "name": "Admin delete role", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/admin/roles/{{role_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "roles", "{{role_id}}"] } } },
+        { "name": "Stripe webhook", "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Stripe-Signature", "value": "replace-with-valid-stripe-signature" }], "body": { "mode": "raw", "raw": "{\n  \"type\": \"payment_intent.succeeded\",\n  \"data\": { \"object\": { \"id\": \"pi_replace\", \"amount\": 1000 } }\n}" }, "url": { "raw": "{{base_url}}/api/webhooks/stripe", "host": ["{{base_url}}"], "path": ["api", "webhooks", "stripe"] } } }
+      ]
+    }
+  ]
+}

@@ -26,11 +26,6 @@
     "concurrently": "^9.2.1",
     "cross-env": "^7.0.3",
     "glob": "^10.4.5",
-    "eslint": "~9.16.0",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-config-prettier": "^9.1.2",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-prettier": "^5.5.4",
     "lodash": "^4.17.21",
     "postcss": "^8.5.6",
     "prettier": "^3.6.2",
@@ -86,17 +81,23 @@
     ]
   },
   "dependencies": {
-    "@popperjs/core": "^2.11.8",
-    "apexcharts": "~4.2.0",
-    "bootstrap": "~5.3.3",
-    "highlight.js": "~11.10.0",
     "@iconify/json": "^2.2.392",
     "@iconify/tools": "^4.1.4",
     "@iconify/types": "^2.0.0",
     "@iconify/utils": "^2.3.0",
+    "@popperjs/core": "^2.11.8",
+    "apexcharts": "~4.2.0",
+    "bootstrap": "~5.3.3",
+    "deepmerge": "^4.3.1",
+    "gulp-environment": "^1.5.2",
+    "highlight.js": "~11.10.0",
     "jquery": "~3.7.1",
+    "laravel-vite-plugin": "^1.2.0",
+    "leaflet": "^1.9.4",
     "masonry-layout": "~4.2.2",
-    "perfect-scrollbar": "~1.5.6",
-    "laravel-vite-plugin": "1.0.6"
+    "perfect-scrollbar": "~1.5.6"
+  },
+  "allowScripts": {
+    "esbuild@0.25.10": true
   }
 }
